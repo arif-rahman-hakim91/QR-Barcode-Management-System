@@ -28,7 +28,7 @@ def qr_code():
         print("\n1. Menu QR Code")
         print("2. View QR History")
         print("3. Back to Main Menu\n")
-        choose = input("Select Menu qr (1,2 or 3): ")
+        choose = input("Please select 1,2 or 3: ")
         if choose == "1":
             clear_screen()
             opening()
@@ -58,7 +58,7 @@ def qr_code():
             clear_screen()
             break
         else:
-            print("Please input 1 or 2 ")
+            print("Please input 1,2 or 3 ")
             wait_enter()
 
 def barcode():
@@ -73,7 +73,7 @@ def exit_program():
 clear_screen()
 while True:
     main_menu()
-    choose = input("Select Number [1,2 or 3]: ")
+    choose = input("Please select 1,2 or 3 : ")
     if choose == "1":
         qr_code()
     elif choose == "2":
@@ -82,6 +82,6 @@ while True:
         exit_program()
         break
     else:
-        print("Ops sorry, please try again")
+        print("Input 1,2 or 3, please try again")
         wait_enter()
 
