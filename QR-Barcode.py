@@ -1,4 +1,5 @@
 import os
+import qrcode
 
 qr_history = []
 
@@ -27,17 +28,21 @@ def qr_code():
         print("\n1. Menu QR Code")
         print("2. View QR History")
         print("3. Back to Main Menu\n")
-        choose = input("Select Menu qr (1 0r 2): ")
+        choose = input("Select Menu qr (1,2 or 3): ")
         if choose == "1":
             clear_screen()
             opening()
 
             print("\nGenerate QR Code")
-            qr_file = input("Please input a Text : ")
-            qr_history.append(qr_file)
+            file_name = input("Please input QR Name : ")
+            file_url = input("Please input a URL/Text : ")
+            qr_history.append(file_url)
+            img = qrcode.make(file_url)
+            img.save(f"./output/qrcode/{file_name}.png")
 
-            print("\n:::::: QR Code ::::::\n")
-            print(qr_file)
+            print(f'\n{":::::: QR Code ::::::":^50}\n')
+            print(f'{"QR Created Successfully":^50}')
+            print(f'\n{":::::::::::::::::::::":^50}\n')
 
             wait_enter()
 
@@ -80,4 +85,3 @@ while True:
         print("Ops sorry, please try again")
         wait_enter()
 
-print(qr_history)
