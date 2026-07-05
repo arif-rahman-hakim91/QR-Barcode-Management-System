@@ -1,6 +1,7 @@
 import os
 import qrcode
 
+
 qr_history = []
 
 
@@ -8,13 +9,14 @@ qr_history = []
 def clear_screen():
     os.system("cls")
 
-def opening():
+def header_version():
     print("|"*50)
-    print(f'{"QR & Barcode":^50}')
+    print(f'{"QR & Barcode v0.1.0":^50}')
+    print(f'{"Developed by Arif Rahman Hakim":^50}')
     print("|"*50)
 
 def main_menu():
-    opening()
+    header_version()
     print(f'{"1. QR Code     ":^50}')
     print(f'{"2. Barcode     ":^50}')
     print(f'{"3. Exit Program":^50}\n')
@@ -24,19 +26,20 @@ def wait_enter():
 def qr_code():
     while True:
         clear_screen()
-        opening()
+        header_version()
         print("\n1. Menu QR Code")
         print("2. View QR History")
         print("3. Back to Main Menu\n")
         choose = input("Please select 1,2 or 3: ")
         if choose == "1":
             clear_screen()
-            opening()
+            header_version()
 
             print("\nGenerate QR Code")
             file_name = input("Please input QR Name : ")
             file_url = input("Please input a URL/Text : ")
-            qr_history.append(file_url)
+            qr_history.append({"file_name":file_name,
+                               "file_url": file_url})
             img = qrcode.make(file_url)
             img.save(f"./output/qrcode/{file_name}.png")
 
@@ -48,10 +51,14 @@ def qr_code():
 
         elif choose == "2":
             clear_screen()
-            num = 1
-            for qr in qr_history:
-                print(f'{num}. {qr}')
-                num += 1
+            if len(qr_history) == 0:
+                print("No Data , Please input some data")
+            else:
+                print("List of QR Codes\n")
+                for num,qr in enumerate(qr_history,start=1):
+                    print(f'No           :{num}')
+                    print(f'Name         :{qr["file_name"]}')
+                    print(f'URL/Text     :{qr["file_url"]}\n')
                 
             wait_enter()
         elif choose == "3":
@@ -62,7 +69,7 @@ def qr_code():
             wait_enter()
 
 def barcode():
-    opening()
+    header_version()
     print("\nMenu Barcode")
     wait_enter()
 def exit_program():
@@ -84,4 +91,3 @@ while True:
     else:
         print("Input 1,2 or 3, please try again")
         wait_enter()
-
