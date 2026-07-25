@@ -47,8 +47,9 @@ def qr_code():
         print("\n1. Generate QR Code")
         print("2. View QR History")
         print("3. Search QR History")
-        print("4. Delete QR History")
-        print("5. Back to Main Menu\n")
+        print("4. Edit QR History")
+        print("5. Delete QR History")
+        print("6. Back to Main Menu\n")
         choose = input("Please select 1,2,3,4 or 5: ")
         if choose == "1":
             clear_screen()
@@ -122,6 +123,84 @@ def qr_code():
                 wait_enter()
             else:
                 print("List of QR Code")
+                for num, qr in enumerate(qr_history,start=1):
+                    print(f"No {num}. {qr["file_name"]}")
+
+                try:
+                    edit_item = int(input("Which Name you want to edit : "))
+                except ValueError:
+                    print("Invalid")
+                    wait_enter()
+                    continue
+
+                if 1<= edit_item <= len(qr_history):
+                    selected_item = qr_history[edit_item - 1]
+                    print("\nCurrent Data")
+                    print(f"Name     : {selected_item["file_name"]}")
+                    print(f"URL/Text : {selected_item["file_url"]}")
+
+                    new_name = input("New Name : ")
+                    if len(new_name) == 0:
+                        print("Input A Name")
+                        wait_enter()
+                        continue
+                    duplicate = False
+                    for qr in qr_history:
+                        if qr["file_name"].lower() == new_name.lower():
+                            duplicate = True
+                            break
+                    if duplicate:
+                        print("File Name Already Exists")
+                        wait_enter()
+                        continue
+                    
+                    new_url  = input("New URL  : ")
+                    if len(new_url) == 0:
+                        print("Input A URL/Text")
+                        wait_enter()
+                        continue
+                    duplicate = False
+                    for qr in qr_history:
+                        if qr["file_url"].lower() == new_url.lower():
+                            duplicate = True
+                            break
+                    if duplicate:
+                        print("File URL Already Exists")
+                        wait_enter()
+                        continue
+
+                    old_name = selected_item["file_name"]
+                    old_path = f"./output/qrcode/{old_name}.png"
+                    new_path = f"./output/qrcode/{new_name}.png"
+                    
+                    if os.path.exists(old_path):
+                        os.rename(old_path,new_path)
+                    img = qrcode.make(new_url)
+                    img.save(new_path)
+
+                    selected_item["file_name"] = new_name
+                    selected_item["file_url"] = new_url
+
+                    save_history()
+
+                    print(f'\n{":::::: QR Code ::::::":^50}\n')
+                    print(f'{"QR Update Successfully":^50}')
+                    print(f'\n{":::::::::::::::::::::":^50}\n')
+                else:
+                    print("Invalid Number")
+                    wait_enter()
+                    continue
+
+
+
+
+        elif choose == "5":
+            clear_screen()
+            if len(qr_history) == 0:
+                print("No Data")
+                wait_enter()
+            else:
+                print("List of QR Code")
 
                 for num, name in enumerate(qr_history,start=1):
                     print(f"{num}.      {name["file_name"]}\n")
@@ -153,7 +232,7 @@ def qr_code():
                         print("Invalid Number\n")
                         wait_enter()
         
-        elif choose == "5":
+        elif choose == "6":
             clear_screen()
             break
         else:
