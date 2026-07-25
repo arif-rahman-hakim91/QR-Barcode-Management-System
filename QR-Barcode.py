@@ -46,9 +46,10 @@ def qr_code():
         header_version()
         print("\n1. Generate QR Code")
         print("2. View QR History")
-        print("3. Delete QR History")
-        print("4. Back to Main Menu\n")
-        choose = input("Please select 1,2,3 or 4: ")
+        print("3. Search QR History")
+        print("4. Delete QR History")
+        print("5. Back to Main Menu\n")
+        choose = input("Please select 1,2,3,4 or 5: ")
         if choose == "1":
             clear_screen()
             header_version()
@@ -73,8 +74,8 @@ def qr_code():
                 print("File name already exists")
                 wait_enter()
                 continue
-                
-            qr_history.append({"file_name":file_name,
+            else:    
+                qr_history.append({"file_name":file_name,
                                "file_url": file_url})
             save_history()
             img = qrcode.make(file_url)
@@ -101,6 +102,21 @@ def qr_code():
 
         elif choose == "3":
             clear_screen()
+
+            if len(qr_history) == 0:
+                print("No Data")
+                wait_enter()
+
+            else:
+                keyword = input("Search Name : ").lower()
+                for qr in qr_history:
+                    if keyword.lower() in qr["file_name"].lower():
+                        print(f'\nName       : {qr["file_name"]}')
+                        print(f'URL/Text   : {qr["file_url"]}')
+                wait_enter()
+
+        elif choose == "4":
+            clear_screen()
             if len(qr_history) == 0:
                 print("No Data")
                 wait_enter()
@@ -110,21 +126,18 @@ def qr_code():
                 for num, name in enumerate(qr_history,start=1):
                     print(f"{num}.      {name["file_name"]}\n")
                 try:
-                    delete_item = int(input("please select number to delete : "))
+                    
                     delete_name = qr_history[delete_item - 1]["file_name"]
                     file_path = f"./output/qrcode/{delete_name}.png"
                 
-                
+                    delete_item = int(input("please select number to delete : "))
                     if 1 <= delete_item <= len(qr_history):
                         confirm = input("Are you sure? (Y/N) : ").upper()
                         if confirm == "Y":
-                            try:
-                                del qr_history[delete_item - 1]
-                                if os.path.exists(file_path):
-                                    os.remove(file_path)
-                                save_history()
-                            except ValueError:
-                                print("Invalid")
+                            del qr_history[delete_item - 1]
+                            if os.path.exists(file_path):
+                                os.remove(file_path)
+                            save_history()
 
                             print(f"\n{delete_name} deleted successfully.")
                         elif confirm == "N":
@@ -140,7 +153,7 @@ def qr_code():
                         print("Invalid Number\n")
                         wait_enter()
         
-        elif choose == "4":
+        elif choose == "5":
             clear_screen()
             break
         else:
