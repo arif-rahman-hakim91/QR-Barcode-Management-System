@@ -110,10 +110,14 @@ def qr_code():
 
             else:
                 keyword = input("Search Name : ").lower()
+                found = False
                 for qr in qr_history:
                     if keyword.lower() in qr["file_name"].lower():
+                        found = True
                         print(f'\nName       : {qr["file_name"]}')
                         print(f'URL/Text   : {qr["file_url"]}')
+                if not found:
+                    print("File not found")
                 wait_enter()
 
         elif choose == "4":
@@ -146,9 +150,10 @@ def qr_code():
                         continue
                     duplicate = False
                     for qr in qr_history:
-                        if qr["file_name"].lower() == new_name.lower():
-                            duplicate = True
-                            break
+                        if qr is not selected_item:
+                            if qr["file_name"].lower() == new_name.lower():
+                                duplicate = True
+                                break
                     if duplicate:
                         print("File Name Already Exists")
                         wait_enter()
@@ -161,9 +166,10 @@ def qr_code():
                         continue
                     duplicate = False
                     for qr in qr_history:
-                        if qr["file_url"].lower() == new_url.lower():
-                            duplicate = True
-                            break
+                        if qr is not selected_item:
+                            if qr["file_url"].lower() == new_url.lower():
+                                duplicate = True
+                                break
                     if duplicate:
                         print("File URL Already Exists")
                         wait_enter()
@@ -174,7 +180,10 @@ def qr_code():
                     new_path = f"./output/qrcode/{new_name}.png"
                     
                     if os.path.exists(old_path):
-                        os.rename(old_path,new_path)
+                        try:
+                            os.rename(old_path,new_path)
+                        except OSError:
+                            print("Cannot rename file.")
                     img = qrcode.make(new_url)
                     img.save(new_path)
 
@@ -186,6 +195,7 @@ def qr_code():
                     print(f'\n{":::::: QR Code ::::::":^50}\n')
                     print(f'{"QR Update Successfully":^50}')
                     print(f'\n{":::::::::::::::::::::":^50}\n')
+                    wait_enter()
                 else:
                     print("Invalid Number")
                     wait_enter()
@@ -205,17 +215,23 @@ def qr_code():
                 for num, name in enumerate(qr_history,start=1):
                     print(f"{num}.      {name["file_name"]}\n")
                 try:
-                    
-                    delete_name = qr_history[delete_item - 1]["file_name"]
-                    file_path = f"./output/qrcode/{delete_name}.png"
-                
+
+
                     delete_item = int(input("please select number to delete : "))
+                    
+                
+                    
                     if 1 <= delete_item <= len(qr_history):
+                        delete_name = qr_history[delete_item - 1]["file_name"]
+                        file_path = f"./output/qrcode/{delete_name}.png"
+
                         confirm = input("Are you sure? (Y/N) : ").upper()
                         if confirm == "Y":
                             del qr_history[delete_item - 1]
                             if os.path.exists(file_path):
                                 os.remove(file_path)
+                            else:
+                                print("QR image not found.")
                             save_history()
 
                             print(f"\n{delete_name} deleted successfully.")
