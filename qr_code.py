@@ -1,6 +1,8 @@
 import os
 import qrcode
 import json
+from PIL import Image,ImageDraw
+
 
 qr_history = []
 
@@ -52,39 +54,98 @@ def menu():
         if choose == "1":
             clear_screen()
             header_version()
+            print("1. Generate Qr_code")
+            print("2. Generate Qr_code + Logo")
+            print("3. Back")
+            choose_qr = input("Please select 1 or 2 : ")
 
-            print("\nGenerate QR Code")
-            file_name = input("Please input QR Name : ").strip().lower()
-            file_url = input("Please input a URL/Text : ").strip().lower()
-            if len(file_name) == 0:
-                print("Please Input A Name")
+            if choose_qr == "1":
+                print("\nGenerate QR Code")
+                file_name = input("Please input QR Name : ").strip().lower()
+                file_url = input("Please input a URL/Text : ").strip().lower()
+                if len(file_name) == 0:
+                    print("Please Input A Name")
+                    wait_enter()
+                    continue
+                elif len(file_url) == 0:
+                    print("Please Input A URL or Text")
+                    wait_enter()
+                    continue
+                duplicate = False
+                for qr in qr_history:
+                    if qr["file_name"].lower() == file_name.lower():
+                        duplicate = True
+                        break
+                if duplicate:
+                    print("File name already exists")
+                    wait_enter()
+                    continue
+                else:    
+                    qr_history.append({"file_name":file_name,
+                                "file_url": file_url})
+                save_history()
+                img = qrcode.make(file_url).convert("RGB")
+                img.save(f"./output/qrcode/{file_name}.png")
+                
+                print(f'\n{":::::: QR Code ::::::":^50}\n')
+                print(f'{"QR Created Successfully":^50}')
+                print(f'\n{":::::::::::::::::::::":^50}\n')
+                
                 wait_enter()
-                continue
-            elif len(file_url) == 0:
-                print("Please Input A URL or Text")
-                wait_enter()
-                continue
-            duplicate = False
-            for qr in qr_history:
-                if qr["file_name"].lower() == file_name.lower():
-                    duplicate = True
-                    break
-            if duplicate:
-                print("File name already exists")
-                wait_enter()
-                continue
-            else:    
-                qr_history.append({"file_name":file_name,
-                               "file_url": file_url})
-            save_history()
-            img = qrcode.make(file_url)
-            img.save(f"./output/qrcode/{file_name}.png")
+            
 
-            print(f'\n{":::::: QR Code ::::::":^50}\n')
-            print(f'{"QR Created Successfully":^50}')
-            print(f'\n{":::::::::::::::::::::":^50}\n')
+            elif choose_qr == "2":
+                print("\nGenerate QR Code")
+                file_name = input("Please input QR Name : ").strip().lower()
+                file_url = input("Please input a URL/Text : ").strip().lower()
+                if len(file_name) == 0:
+                    print("Please Input A Name")
+                    wait_enter()
+                    continue
+                elif len(file_url) == 0:
+                    print("Please Input A URL or Text")
+                    wait_enter()
+                    continue
+                duplicate = False
+                for qr in qr_history:
+                    if qr["file_name"].lower() == file_name.lower():
+                        duplicate = True
+                        break
+                if duplicate:
+                    print("File name already exists")
+                    wait_enter()
+                    continue
+                else:    
+                    qr_history.append({"file_name":file_name,
+                                "file_url": file_url})
+                save_history()
+                img = qrcode.make(file_url).convert("RGB")
+                logo = Image.open("./assets/logo.png").convert("RGBA")
+                logo.thumbnail((150,100))
 
-            wait_enter()
+                canvas = Image.new("RGB", (img.width + 40,img.height + 140), "white")
+                canvas.paste(logo, ((canvas.width-logo.width)//2,10), logo)
+                canvas.paste(img,(20,120))
+
+                ImageDraw.Draw(canvas).rectangle(
+                    (0,0, canvas.width-1, canvas.height-1),
+                    outline="black", width=4
+                )
+                
+                canvas.save(f"./output/qrcode/{file_name}.png")
+
+                print(f'\n{":::::: QR Code ::::::":^50}\n')
+                print(f'{"QR Created Successfully":^50}')
+                print(f'\n{":::::::::::::::::::::":^50}\n')
+
+                wait_enter()
+            elif choose == "6":
+                clear_screen()
+                break
+            else:
+                print("Please input 1 or 2 ")
+                wait_enter()
+
 
         elif choose == "2":
             clear_screen()
@@ -213,34 +274,33 @@ def menu():
                 for num, name in enumerate(qr_history,start=1):
                     print(f"{num}.      {name["file_name"]}\n")
                 try:
+                    while True:
+                        delete_item = int(input("please select number to delete : "))
+                        
+                        if 1 <= delete_item <= len(qr_history):
+                            delete_name = qr_history[delete_item - 1]["file_name"]
+                            file_path = f"./output/qrcode/{delete_name}.png"
 
+                            confirm = input("Are you sure? (Y/N) : ").upper()
+                            if confirm == "Y":
+                                del qr_history[delete_item - 1]
+                                if os.path.exists(file_path):
+                                    os.remove(file_path)
+                                else:
+                                    print("QR image not found.")
+                                save_history()
+                                next_data = input("do you want delete any more?").upper()
+                                if next_data == "N" :
+                                    break
 
-                    delete_item = int(input("please select number to delete : "))
-                    
-                
-                    
-                    if 1 <= delete_item <= len(qr_history):
-                        delete_name = qr_history[delete_item - 1]["file_name"]
-                        file_path = f"./output/qrcode/{delete_name}.png"
-
-                        confirm = input("Are you sure? (Y/N) : ").upper()
-                        if confirm == "Y":
-                            del qr_history[delete_item - 1]
-                            if os.path.exists(file_path):
-                                os.remove(file_path)
+                                print(f"\n{delete_name} deleted successfully.")
+                            elif confirm == "N":
+                                print("Delete cancelled")
                             else:
-                                print("QR image not found.")
-                            save_history()
-
-                            print(f"\n{delete_name} deleted successfully.")
-                        elif confirm == "N":
-                            print("Delete cancelled")
+                                print("\nInvalid input")
+                        
                         else:
-                            print("\nInvalid input")
-                            
-
-                    else:
-                        print(f"{delete_item} Invalide Number.")
+                            print(f"{delete_item} Invalide Number.")
                     wait_enter()
                 except ValueError:
                         print("Invalid Number\n")
